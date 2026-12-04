@@ -1,0 +1,13 @@
+node_modules/
+data.sqlite3
+data.sqlite3-wal
+data.sqlite3-shm
+*.db
+*.log
+logs/
+.env
+admin-password.txt
+.DS_Store
+.idea/
+.vscode/
+*.swp

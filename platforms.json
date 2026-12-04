@@ -1,0 +1,141 @@
+{
+  "_说明": "多平台中转配置。每个平台定义：上游域名、端口映射、签名参数、画质档位。签名算法标注 native=在TV端so里（需逆向提取后接入 signModule），md5appsec=md5(排序参数+appsec)。",
+  "_抓包": "用 mitmproxy/Charles 挂 TV 盒子抓一次真实请求，把 upstream 各域名和 sign 参数换成抓到的值即可。",
+  "platforms": {
+    "bilibili": {
+      "name": "哔哩哔哩（云视听小电视）",
+      "enabled": true,
+      "package": "tv.danmaku.bili.channel.tv",
+      "ports": { "8701": "api", "8702": "app", "8703": "passport", "8704": "account", "8705": "bangumi", "8706": "member" },
+      "upstreams": {
+        "api": "api.snm0516.aisee.tv",
+        "app": "app.snm0516.aisee.tv",
+        "passport": "passport.snm0516.aisee.tv",
+        "account": "account.snm0516.aisee.tv",
+        "bangumi": "bangumi.snm0516.aisee.tv",
+        "member": "member.snm0516.aisee.tv"
+      },
+      "upstreamPort": 443,
+      "sign": {
+        "type": "md5appsec",
+        "appkey": "4409e2ce8ffd12b8",
+        "appsec": "59b43e04ad6965f34319062b478f83dd",
+        "paramName": "sign"
+      },
+      "quality": {
+        "mode": "fallback",
+        "ladder": [120, 80, 64],
+        "param": "qn",
+        "playurlMatch": "(\\/x\\/tv\\/playurl\\/?|\\/x\\/player\\/(wbi\\/)?playurl\\/?|\\/pgc\\/player\\/(web\\/)?playurl\\/?)$"
+      },
+      "accountCookieFields": ["SESSDATA", "bili_jct", "DedeUserID", "DedeUserID__ckMd5", "sid"]
+    },
+
+    "tencent": {
+      "name": "腾讯视频（云视听极光）",
+      "enabled": true,
+      "package": "com.ktcp.video",
+      "ports": { "8711": "api", "8712": "media" },
+      "upstreams": {
+        "api": "tv.snm0516.ktcp.video.qq.com",
+        "media": "media.snm0516.ktcp.video.qq.com"
+      },
+      "_upstream待确认": "以上为占位域名，以抓包为准：TV端请求通常走 ktcp.video.qq.com / v.qq.com 系",
+      "upstreamPort": 443,
+      "sign": {
+        "type": "native",
+        "_说明": "云视听极光签名在 libktcpjni.so 里，参数通常含 guid/aci/lm/vversion + sign 字段；逆向提取后写 platforms/tencent-sign.js 并把 type 改成 module"
+      },
+      "quality": {
+        "mode": "param",
+        "param": "defn",
+        "ladder": ["fhd", "shd", "hd"],
+        "playurlMatch": "(\\/getvinfo|\\/player\\/getplayinfo|\\/v\\/getplayinfo)"
+      },
+      "accountCookieFields": ["main_login", "vqq_access_token", "vqqappid", "vusession"],
+      "accountFormat": "vusession=...&vqq_access_token=...&appid=..."
+    },
+
+    "youku": {
+      "name": "优酷（CIBN酷喵影视）",
+      "enabled": true,
+      "package": "com.youku.tv.cibn",
+      "ports": { "8721": "api", "8722": "play" },
+      "upstreams": {
+        "api": "api.snm0516.youku.cibn.tv",
+        "play": "play.snm0516.youku.cibn.tv"
+      },
+      "_upstream待确认": "占位域名，以抓包为准：酷喵请求通常走 api.youku.com / play.youku.com / cibn 网关",
+      "upstreamPort": 443,
+      "sign": {
+        "type": "native",
+        "_说明": "酷喵签名走 open.youku.com 开放协议（client_id+sign=md5(sorted+secret)）或私有so；抓包确认后填 secret 即可切 md5appsec 通用实现"
+      },
+      "quality": {
+        "mode": "param",
+        "param": "definitions",
+        "ladder": ["1080p", "hd", "sd"],
+        "playurlMatch": "(\\/playersafe|\\/player\\/get\\/play|\\/openups\\/ups\\/getplayservice)"
+      },
+      "accountCookieFields": ["P_ck", "P_sck", "cna"],
+      "accountFormat": "P_ck=...&P_sck=..."
+    },
+
+    "iqiyi": {
+      "name": "爱奇艺（银河奇异果）",
+      "enabled": true,
+      "package": "com.gitvdemo.video",
+      "ports": { "8731": "api", "8732": "play" },
+      "upstreams": {
+        "api": "api.snm0516.iqiyi.yinheshipin.tv",
+        "play": "play.snm0516.iqiyi.yinheshipin.tv"
+      },
+      "_upstream待确认": "占位域名，以抓包为准：奇异果请求通常走 api.iqiyi.com / pt.2qra8x.cn / 银河网关",
+      "upstreamPort": 443,
+      "sign": {
+        "type": "native",
+        "_说明": "奇艺签名多为 QC005 authcookie + vf=md5(params+时间戳) 组合，部分接口在 native 层；抓包确认后可先试 md5appsec 通用实现"
+      },
+      "quality": {
+        "mode": "param",
+        "param": "qyid",
+        "ladder": ["15", "10", "5"],
+        "playurlMatch": "(\\/player\\/api|\\/tvp\\/v1\\/getvidinfo|\\/vps\\/tw)"
+      },
+      "accountCookieFields": ["QC005", "QC006", "authcookie", "dfp"],
+      "accountFormat": "authcookie=...&QC005=..."
+    },
+
+    "mango": {
+      "name": "芒果TV（芒果TV国际版/电视版）",
+      "enabled": true,
+      "package": "com.hunantv.imgo.activity",
+      "ports": { "8741": "api", "8742": "play" },
+      "upstreams": {
+        "api": "api.snm0516.mgtv.hunantv.tv",
+        "play": "play.snm0516.mgtv.hunantv.tv"
+      },
+      "_upstream待确认": "占位域名，以抓包为准：芒果TV请求通常走 api.mgtv.com / pcweb.api.mgtv.com",
+      "upstreamPort": 443,
+      "sign": {
+        "type": "native",
+        "_说明": "芒果签名含 uuid+did+mac 的一套 atc 参数，算法在 so；抓包确认后接入自定义 signModule"
+      },
+      "quality": {
+        "mode": "param",
+        "param": "definition",
+        "ladder": ["2", "1", "0"],
+        "playurlMatch": "(\\/getvinfo|\\/player\\/getsource|\\/control\\/getvideoinfo)"
+      },
+      "accountCookieFields": ["PM_CHKID", "mgtv_openid", "mgtv_access_token"],
+      "accountFormat": "mgtv_openid=...&mgtv_access_token=..."
+    }
+  },
+
+  "global": {
+    "listenPort": 8700,
+    "gate": { "on": true, "level": "content" },
+    "cache": { "on": true, "ttl": 300, "maxItems": 2000 },
+    "ratelimit": { "devPerMin": 300, "ipPerMin": 900, "accPerHour": 1500 }
+  }
+}

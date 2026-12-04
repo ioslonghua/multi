@@ -1,0 +1,15 @@
+{
+  "name": "multitv-relay",
+  "version": "0.1.0",
+  "description": "多平台 TV 接口中转 — B站/腾讯视频/优酷/爱奇艺/芒果TV，适配器架构",
+  "main": "server.js",
+  "scripts": {
+    "start": "node server.js",
+    "test": "node --test --test-concurrency=1"
+  },
+  "dependencies": {
+    "better-sqlite3": "^12.11.1"
+  },
+  "engines": { "node": ">=18" },
+  "license": "ISC"
+}
